@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İnatçı Hanımefendi</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    background: linear-gradient(45deg, #ff9ad5, #c77dff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+    color: white;
+}
+
+/* Kalpli arka plan */
+.background {
+    position: fixed;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(#ff4db8 2px, transparent 2px);
+    background-size: 50px 50px;
+    animation: moveBg 20s linear infinite;
+    opacity: 0.2;
+    z-index: -1;
+}
+
+@keyframes moveBg {
+    from { transform: translate(0,0); }
+    to { transform: translate(-200px,-200px); }
+}
+
+.container {
+    padding: 20px;
+    max-width: 90%;
+}
+
+button {
+    padding: 15px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 30px;
+    background-color: #ff4db8;
+    color: white;
+    cursor: pointer;
+    margin: 10px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background-color: #ff1a8c;
+}
+
+.typing::after {
+    content: "|";
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%,50%,100% { opacity: 1; }
+    25%,75% { opacity: 0; }
+}
+
+.heart {
+    position: fixed;
+    font-size: 20px;
+    animation: explode 1s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes explode {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: translateY(-150px) scale(2); opacity: 0; }
+}
+
+.confetti {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    animation: confettiFall 3s linear forwards;
+}
+
+@keyframes confettiFall {
+    0% { transform: translateY(-10vh) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(720deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+
+<!-- SENİN MÜZİĞİN -->
+<audio id="music" loop>
+  <source src="muzik.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container" id="content">
+    <h1 id="typingText" class="typing"></h1>
+    <button id="startBtn" style="display:none;" onclick="startMusic(); step2(); hearts()">Hoşbulduk</button>
+</div>
+
+<script>
+let noClickCount = 0;
+
+const text1 = "Hoşgeldiniz İnatçı Hanımefendi";
+const text2 = "Bana vermiş olduğun 2 şansı heba ettim ama şuanki verdiğin ilk ve son şansım benim için o kadar değerliki anlatamam ve sana güvenimi kazandırmak için elimden gelenin fazlasını yapacağım, ama önce.....";
+const text3 = "Güç Erkeğe Güzellik ise Kadına verilmiştir ama her güç elbet bir güzele yenilmiştir bende sana yenildim benimle çıkarmısınız inatçı keçim?";
+
+function typeWriter(text, elementId, callback){
+    let i = 0;
+    const el = document.getElementById(elementId);
+    el.innerHTML = "";
+    function typing(){
+        if(i < text.length){
+            el.innerHTML += text.charAt(i);
+            i++;
+            setTimeout(typing, 40);
+        } else {
+            if(callback) callback();
+        }
+    }
+    typing();
+}
+
+window.onload = function(){
+    typeWriter(text1, "typingText", function(){
+        document.getElementById("startBtn").style.display = "inline-block";
+    });
+}
+
+function startMusic(){
+    document.getElementById("music").play();
+}
+
+function hearts() {
+    for (let i = 0; i < 12; i++) {
+        let heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.top = Math.random() * 100 + "vh";
+        heart.style.fontSize = (20 + Math.random() * 30) + "px";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 1000);
+    }
+}
+
+function confettiRain(){
+    for (let i = 0; i < 80; i++) {
+        let conf = document.createElement("div");
+        conf.className = "confetti";
+        conf.style.left = Math.random() * 100 + "vw";
+        conf.style.background = `hsl(${Math.random()*360},100%,70%)`;
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 3000);
+    }
+}
+
+function step2(){
+    document.getElementById("content").innerHTML = `
+        <h2 id="typingText2" class="typing"></h2>
+        <button id="nextBtn" style="display:none;" onclick="step3(); hearts()">ama önce evet devam etseneee</button>
+    `;
+    typeWriter(text2, "typingText2", function(){
+        document.getElementById("nextBtn").style.display = "inline-block";
+    });
+}
+
+function step3(){
+    document.getElementById("content").innerHTML = `
+        <h2 id="typingText3" class="typing"></h2>
+        <div id="btnArea" style="display:none;">
+            <button id="yesBtn" onclick="finalStep()">Evet</button>
+            <button id="noBtn" onmouseover="moveNo()" onclick="growYes()">Hayır</button>
+        </div>
+    `;
+    typeWriter(text3, "typingText3", function(){
+        document.getElementById("btnArea").style.display = "block";
+    });
+}
+
+function moveNo(){
+    let noBtn = document.getElementById("noBtn");
+    noBtn.style.position = "absolute";
+    noBtn.style.left = Math.random()*80 + "%";
+    noBtn.style.top = Math.random()*80 + "%";
+}
+
+function growYes(){
+    hearts();
+    noClickCount++;
+    let yesBtn = document.getElementById("yesBtn");
+    yesBtn.style.fontSize = (18 + noClickCount*8) + "px";
+    yesBtn.style.padding = (15 + noClickCount*5) + "px";
+
+    if(noClickCount >= 8){
+        yesBtn.style.position = "fixed";
+        yesBtn.style.top = "0";
+        yesBtn.style.left = "0";
+        yesBtn.style.width = "100vw";
+        yesBtn.style.height = "100vh";
+        yesBtn.style.fontSize = "60px";
+    }
+}
+
+function finalStep(){
+    hearts();
+    confettiRain();
+    document.getElementById("content").innerHTML = "<h2>5 saniye bekle lütfen...</h2>";
+    setTimeout(()=>{
+        window.location.href="https://youtube.com/shorts/N8jzU2vfw64";
+    },5000);
+}
+</script>
+
+</body>
+</html>
